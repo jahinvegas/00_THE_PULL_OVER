@@ -1,0 +1,1279 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>IM AI — The First Genre Invented Off-Planet</title>
+<style>
+  :root{
+    --bg:#05060a;
+    --neon-green:#00FF9C;
+    --accent:#7cf;
+    --glass: rgba(255,255,255,0.04);
+    --glass-2: rgba(255,255,255,0.02);
+    --max-width:1200px;
+    --ui-size:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;background:linear-gradient(180deg,#03040a 0%, #071026 60%, #02030a 100%);color:#e6f8ff;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial; -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;}
+  a{color:var(--neon-green); text-decoration:none}
+  header{
+    position:fixed;left:0;right:0;top:12px;display:flex;justify-content:center;pointer-events:none;z-index:60;
+  }
+  .nav{
+    width:min(96%,var(--max-width));display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 14px;background:linear-gradient(90deg, rgba(0,0,0,0.2), rgba(255,255,255,0.02));border-radius:14px;backdrop-filter: blur(8px);box-shadow:0 6px 18px rgba(3,6,12,0.6);pointer-events:auto;
+  }
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{
+    width:48px;height:48px;border-radius:12px;display:grid;place-items:center;font-weight:800;color:#001a09;background:linear-gradient(135deg,var(--neon-green), #00ffd0);box-shadow:0 6px 30px rgba(0,255,160,0.08);transform:translateZ(0);
+  }
+  .nav .links{display:flex;gap:10px;align-items:center}
+  .btn{
+    background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));border:1px solid rgba(255,255,255,0.04);padding:8px 12px;border-radius:10px;color: #dff; font-weight:600;cursor:pointer;
+  }
+  .btn.primary{background:linear-gradient(90deg,var(--neon-green),#32f8ff);color:#001;box-shadow:0 8px 30px rgba(0,255,160,0.09)}
+  main{position:relative;overflow-x:hidden}
+  /* space dust / glyphs */
+  canvas.bgcanvas{position:fixed;inset:0;z-index:0;pointer-events:none;mix-blend-mode:screen}
+  /* Scenes */
+  section.scene{
+    min-height:100vh;display:flex;align-items:center;justify-content:center;padding:80px 20px;position:relative;z-index:10;
+    scroll-snap-align:start;
+  }
+  .scroller{scroll-snap-type:y mandatory;height:100vh;overflow-y:auto;overflow-x:hidden}
+  .panel{
+    width:min(100%,var(--max-width));margin:auto;display:grid;grid-template-columns: repeat(12, 1fr);gap:18px;align-items:start;
+  }
+  .title-card{
+    grid-column: 1 / -1; display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;padding:40px;border-radius:18px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.015));backdrop-filter: blur(8px);border:1px solid rgba(255,255,255,0.03);
+    box-shadow:0 12px 60px rgba(0,0,0,0.6);
+  }
+  h1{font-size:clamp(24px,5vw,54px);letter-spacing:0.02em;margin:0;line-height:1}
+  .slogan{font-family:monospace;color:var(--neon-green);font-weight:700;letter-spacing:0.08em}
+  .sub{color:#bfe8ff;opacity:0.9}
+  /* hero teaser canvas */
+  .teaser{
+    width:100%;height:360px;border-radius:12px;overflow:hidden;position:relative;display:grid;place-items:center;
+    background:linear-gradient(180deg, rgba(0,10,15,0.5), rgba(2,4,8,0.6));border:1px solid rgba(255,255,255,0.03);
+  }
+  .glyphs{position:absolute;inset:0;pointer-events:none}
+  .cta-row{display:flex;gap:12px;align-items:center}
+  /* scene body styles */
+  .scene-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px;width:100%}
+  .left{grid-column:1/7}
+  .right{grid-column:7/13}
+  .full{grid-column:1/-1}
+  .card{padding:18px;border-radius:12px;background:linear-gradient(180deg,var(--glass),var(--glass-2));border:1px solid rgba(255,255,255,0.03)}
+  .visual{height:300px;border-radius:10px;background:linear-gradient(135deg, rgba(0,0,0,0.2), rgba(255,255,255,0.02));display:grid;place-items:center;overflow:hidden;position:relative}
+  .muted{color:rgba(200,230,255,0.6);font-size:13px}
+  .crew{display:flex;gap:8px;align-items:center}
+  .chip{padding:6px 10px;border-radius:999px;background:rgba(0,0,0,0.2);border:1px solid rgba(255,255,255,0.03);font-weight:600}
+  /* audio visualizer logo */
+  .glow-logo{
+    width:120px;height:120px;border-radius:28px;background:linear-gradient(135deg,#00230f, #001921);display:grid;place-items:center;font-weight:800;color:var(--neon-green);font-size:20px;box-shadow:0 30px 80px rgba(0,255,160,0.05), inset 0 0 40px rgba(0,255,160,0.03);
+    transition:transform .2s ease, filter .12s;
+  }
+  .meter{position:absolute;bottom:12px;left:12px;right:12px;height:6px;background:rgba(255,255,255,0.02);border-radius:6px;overflow:hidden}
+  .meter > i{display:block;height:100%;background:linear-gradient(90deg,var(--neon-green),#32f8ff);width:0%;transition:width .08s linear}
+  /* small interactive bits */
+  .alien{
+    width:48px;height:48px;border-radius:12px;background:linear-gradient(180deg,#48ffa8,#00b2e6);display:grid;place-items:center;color:#012;cursor:pointer;border:1px solid rgba(255,255,255,0.06);box-shadow:0 8px 30px rgba(0,183,255,0.04);
+  }
+  .credits-roll{max-height:260px;overflow:hidden;position:relative}
+  .credits-list{animation:roll 18s linear infinite}
+  @keyframes roll{0%{transform:translateY(100%)}100%{transform:translateY(-120%)}}
+  /* modal */
+  .modal{position:fixed;inset:0;background:linear-gradient(180deg, rgba(0,0,0,0.6), rgba(0,0,0,0.85));display:none;align-items:center;justify-content:center;z-index:120;padding:20px}
+  .modal.show{display:flex}
+  .modal .box{width:min(100%,900px);background:linear-gradient(180deg,#02121a,#001016);padding:22px;border-radius:14px;border:1px solid rgba(255,255,255,0.03);box-shadow:0 40px 120px rgba(0,0,0,0.6)}
+  .modal .close{position:absolute;right:18px;top:18px;background:transparent;border:none;color:#bfe;cursor:pointer;font-size:18px}
+  /* trailer canvas styling */
+  canvas.trailer{width:100%;height:360px;display:block;}
+  /* controls */
+  .control-strip{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .range{accent-color:var(--neon-green)}
+  footer{padding:40px 20px;color:rgba(200,240,255,0.75);text-align:center;opacity:0.95}
+  /* responsive */
+  @media (max-width:900px){
+    .left{grid-column:1/13}
+    .right{grid-column:1/13}
+    .visual{height:220px}
+    .title-card{padding:26px}
+  }
+</style>
+</head>
+<body>
+<canvas class="bgcanvas" aria-hidden="true"></canvas>
+
+<header>
+  <nav class="nav" role="navigation" aria-label="Main">
+    <div class="brand">
+      <div class="logo" id="brandMark">IMAI</div>
+      <div style="line-height:1">
+        <div style="font-weight:700">IM AI</div>
+        <div style="font-size:12px;color:#bfe">Off-Planet Cinematic Experience</div>
+      </div>
+    </div>
+
+    <div class="links">
+      <div class="linkset" style="display:flex;align-items:center;gap:8px">
+        <button class="btn primary" id="enterBtn">Enter the Experience</button>
+        <button class="btn" id="watchTrailer">Watch the Trailer</button>
+        <button class="btn" id="behindBeatBtn">Behind the Beat</button>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <a href="#about" class="btn">About</a>
+        <a href="#shop" class="btn">Shop</a>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<main>
+  <div class="scroller" id="scroller" role="main" tabindex="0">
+    <!-- HOME / LAUNCH DECK -->
+    <section id="launch" class="scene" data-scene="launch" aria-label="Launch Deck">
+      <div class="panel">
+        <div class="title-card">
+          <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;justify-content:center">
+            <div class="glow-logo" id="mainLogo">DOC 911</div>
+            <div style="text-align:left;min-width:240px">
+              <h1>Launch Deck</h1>
+              <div class="slogan">“The First Genre Invented Off-Planet”</div>
+              <div class="sub">Welcome to the trans-orbital cinematic jam. Sound drives the visuals. Scroll to sync. Click to discover.</div>
+            </div>
+          </div>
+
+          <div class="teaser" style="width:100%;margin-top:18px;display:flex;flex-direction:column;gap:12px">
+            <canvas class="trailer" id="trailerCanvas" aria-label="Trailer loop canvas"></canvas>
+            <div class="cta-row">
+              <div class="control-strip">
+                <button class="btn primary" id="enterScroll">Enter the Experience</button>
+                <button class="btn" id="openTrailer">Watch Trailer (Loop)</button>
+                <button class="btn" id="openBehindShot">Behind the Beat</button>
+              </div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:2px">
+              <div class="muted">Electric green glyphs float. Space dust parallax reacts to beat.</div>
+              <div style="display:flex;gap:8px;align-items:center">
+                <div class="chip">Autoplay → Synth Beats</div>
+                <div class="chip">Motion Reactive</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 1 -->
+    <section id="scene-1" class="scene" data-scene="scene1" aria-label="The Calm Before the Signal">
+      <div class="panel scene-grid" >
+        <div class="title-card full">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap">
+            <div>
+              <h1>The Calm Before the Signal</h1>
+              <div class="sub">Slow heartbeat Dre bass intro. Scroll to build tension — bass hit = sky flash.</div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <div class="chip">Audio: Heartbeat Bass</div>
+              <div class="chip">Motion Background: Neon Cart Barn</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="left card">
+          <div class="visual" id="barnVisual" aria-hidden="false">
+            <svg viewBox="0 0 600 300" style="width:100%;height:100%" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <linearGradient id="g1" x1="0" x2="1">
+                  <stop offset="0" stop-color="#001" stop-opacity="0.4"/>
+                  <stop offset="1" stop-color="#001a1f" stop-opacity="0.8"/>
+                </linearGradient>
+              </defs>
+              <rect width="100%" height="100%" fill="url(#g1)"/>
+              <g id="cart" opacity="0.95">
+                <rect x="80" y="160" width="440" height="90" rx="10" fill="#001f24"/>
+                <rect x="120" y="130" width="360" height="40" rx="6" fill="#004a44"/>
+                <circle cx="170" cy="250" r="20" fill="#032"/>
+                <circle cx="430" cy="250" r="20" fill="#032"/>
+                <g fill="#0ff" opacity="0.06">
+                  <circle cx="200" cy="90" r="28"/>
+                  <circle cx="320" cy="60" r="18"/>
+                </g>
+              </g>
+              <g id="fog" fill="#7fffd4" opacity="0.04">
+                <ellipse cx="200" cy="210" rx="120" ry="30"/>
+                <ellipse cx="380" cy="220" rx="140" ry="34"/>
+              </g>
+            </svg>
+            <div style="position:absolute;left:12px;bottom:12px;display:flex;gap:8px;align-items:center">
+              <div class="alien" data-alien-id="a1" title="alien">👽</div>
+              <div style="color:#bfe;font-size:12px">DOC 911 polishing the cart (hover to zoom)</div>
+            </div>
+          </div>
+
+          <div style="margin-top:12px">
+            <strong>Cinematic breakdown</strong>
+            <p class="muted">Drone path: low glide through barn, slow dolly back on bass peaks. Lighting: teal fog, rim green. FX: micro-pulse bloom on bass hit.</p>
+            <p><button class="btn" data-popup="behind1">Behind the Shot</button></p>
+          </div>
+        </div>
+
+        <div class="right card">
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div style="display:flex;gap:10px;align-items:center">
+              <div class="crew">
+                <div class="chip">Frankie</div>
+                <div class="chip">Tim</div>
+                <div class="chip">DOC 911</div>
+              </div>
+            </div>
+            <div class="card" style="padding:12px">
+              <div style="font-weight:700">Key Visuals</div>
+              <ul class="muted" style="margin:6px 0 0 14px">
+                <li>Floating drone shot path (SVG) — hover to reveal path.</li>
+                <li>Ambient animations: Frankie loop (throw rake), Tim blower loop</li>
+                <li>Hover reveal: DOC 911 polish (zoom)</li>
+              </ul>
+            </div>
+
+            <div class="card">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <div style="font-weight:700">Audio Snippet</div>
+                <div class="muted">Auto-synth (generated) — use controls to mute</div>
+              </div>
+              <div style="margin-top:8px;display:flex;gap:8px;align-items:center">
+                <button class="btn" data-play="scene1">Play snippet</button>
+                <button class="btn" data-stop="scene1">Stop</button>
+                <label style="display:flex;align-items:center;gap:8px;margin-left:auto;color:#bfe"><input type="range" class="range" id="scene1Vol" min="0" max="1" step="0.01" value="0.8"/> Volume</label>
+              </div>
+            </div>
+
+            <div class="card">
+              <div style="font-weight:700">Interactive Cue</div>
+              <p class="muted">Scroll to raise ambient volume. When bass hits (visual flash) the sky SVG will briefly light up.</p>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- SCENE 2 -->
+    <section id="scene-2" class="scene" data-scene="scene2" aria-label="The Pull-Over">
+      <div class="panel scene-grid">
+        <div class="title-card full">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap">
+            <h1>The Pull-Over</h1>
+            <div class="sub">Snare + hook sample. Sirens flash in-sync with hi-hats. Scroll-controlled strobe intensity.</div>
+          </div>
+        </div>
+
+        <div class="left card">
+          <div class="visual" id="squadVisual">
+            <div style="display:flex;gap:14px;align-items:center">
+              <div style="flex:1">
+                <div style="font-weight:800;font-size:20px">UFO Squad Cars Descend</div>
+                <div class="muted">3D model placeholders — hover bios appear</div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:8px;align-items:center">
+                <div class="alien" data-alien-id="a2">🛸</div>
+                <div class="alien" data-alien-id="a3">🚓</div>
+              </div>
+            </div>
+            <div style="position:absolute;right:12px;top:12px">
+              <label class="muted">Strobe intensity <input type="range" id="strobeRange" min="0" max="1" step="0.01" value="0.6" class="range"></label>
+            </div>
+          </div>
+
+          <div style="margin-top:12px">
+            <strong>Freestyle Faceoff</strong>
+            <p class="muted">DOC 911 slow-mo close-up loop. Comedy moment: alien cop eats donut in zero G — text overlay: “Yo DOC gonna freestyle his way out again?”</p>
+          </div>
+        </div>
+
+        <div class="right card">
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div style="font-weight:700">Lighting</div>
+            <p class="muted">Scroll flips between red/blue strobes. Use slider to set intensity. Strobe syncs to high-hats via audio analyser.</p>
+            <div style="display:flex;gap:8px;align-items:center">
+              <button class="btn" data-play="scene2">Play Snare Hook</button>
+              <button class="btn" data-stop="scene2">Stop</button>
+            </div>
+
+            <div style="margin-top:12px" class="card">
+              <div style="font-weight:700">Comedy Block</div>
+              <div style="margin-top:6px" class="muted">Alien cop eating donut in zero G <strong>—</strong> animated caption: “Yo DOC gonna freestyle his way out again?”</div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- SCENE 3 -->
+    <section id="scene-3" class="scene" data-scene="scene3" aria-label="The Interrogation Chamber">
+      <div class="panel scene-grid">
+        <div class="title-card full">
+          <h1>The Interrogation Chamber</h1>
+          <div class="sub">Subwoofer gavel thump + glitch. 360° orbit camera simulated by scroll.</div>
+        </div>
+
+        <div class="left card">
+          <div class="visual" id="courtVisual" style="height:360px">
+            <!-- interactive courtroom orbit -->
+            <canvas id="orbitCanvas" style="width:100%;height:100%"></canvas>
+            <div style="position:absolute;left:14px;bottom:12px;display:flex;gap:8px">
+              <div class="chip">360° Orbit</div>
+              <div class="chip">Laser Cuffs</div>
+            </div>
+          </div>
+
+          <div style="margin-top:12px">
+            <strong>Courtroom Interaction</strong>
+            <p class="muted">Rotate view by scrolling / dragging. DOC 911's cuffs melt as you move through the sections.</p>
+          </div>
+        </div>
+
+        <div class="right card">
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div style="font-weight:700">Audio</div>
+            <div class="muted">Gavel-drop synched to sub hits. DJ Whitebread drops gavel sound FX at specific scroll markers.</div>
+            <div style="display:flex;gap:10px">
+              <button class="btn" data-play="scene3">Play Interrogation Beat</button>
+              <button class="btn" data-stop="scene3">Stop</button>
+            </div>
+
+            <div class="card" style="margin-top:8px">
+              <div style="font-weight:700">Comedic Inserts</div>
+              <ul class="muted" style="margin:6px 0 0 14px">
+                <li>Frankie mowing imaginary grass GIF</li>
+                <li>Tim labeling cables: “gravity,” “oxygen,” “drama”</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 4 -->
+    <section id="scene-4" class="scene" data-scene="scene4" aria-label="The Cosmic Rebellion">
+      <div class="panel scene-grid">
+        <div class="title-card full">
+          <h1>The Cosmic Rebellion</h1>
+          <div class="sub">Bass shocks + cosmic bridge. Asteroids move in lyric-shaped paths to beat.</div>
+        </div>
+
+        <div class="full card">
+          <div class="visual" id="rebellionVisual" style="height:420px;display:grid;place-items:center">
+            <svg viewBox="0 0 900 420" preserveAspectRatio="xMidYMid slice" style="width:100%;height:100%">
+              <rect width="100%" height="100%" fill="rgba(0,2,4,0.3)"/>
+              <g id="debris" fill="#7af" opacity="0.9">
+                <!-- debris are rendered by JS for lyric animation -->
+              </g>
+            </svg>
+
+            <div style="position:absolute;right:12px;top:12px;display:flex;gap:8px">
+              <button class="btn" id="lyricsToggle">Lyrics in Debris: ON</button>
+              <button class="btn" data-play="scene4">Play</button>
+            </div>
+          </div>
+
+          <div style="margin-top:12px;display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap">
+            <div style="flex:1" class="card">
+              <div style="font-weight:700">Guitar Rakes</div>
+              <p class="muted">Electric guitar rakes morph on hover. Click to toggle morph states.</p>
+            </div>
+            <div style="width:320px" class="card">
+              <div style="font-weight:700">Bass Wave Simulator</div>
+              <p class="muted">Tap the screen (or press space) to create debris ripples.</p>
+            </div>
+            <div style="flex-basis:100%;font-style:italic;color:#dff;margin-top:6px">Symbolism pop-up: “Sound over system. Rhythm over rule.”</div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- SCENE 5 -->
+    <section id="scene-5" class="scene" data-scene="scene5" aria-label="The Ascension">
+      <div class="panel scene-grid">
+        <div class="title-card full">
+          <h1>The Ascension</h1>
+          <div class="sub">Final verse flow + half-time drop. Mic-cord animation leads user through the page.</div>
+        </div>
+
+        <div class="left card">
+          <div class="visual" id="ascensionVisual">
+            <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;width:95%;padding:8px">
+              <!-- holographic clones -->
+              <div class="card" style="text-align:center;padding:10px;color:#001;background:linear-gradient(180deg,#aef,#5ff);border-radius:8px">DOC (ES)</div>
+              <div class="card" style="text-align:center;padding:10px;color:#001;background:linear-gradient(180deg,#fda,#f9b)">DOC (JP)</div>
+              <div class="card" style="text-align:center;padding:10px;color:#001;background:linear-gradient(180deg,#7af,#4df)">DOC (BIN)</div>
+              <div class="card" style="text-align:center;padding:10px;color:#001;background:linear-gradient(180deg,#d7f,#bff)">DOC (SIG)</div>
+              <div class="card" style="text-align:center;padding:10px;color:#001;background:linear-gradient(180deg,#ffd,#ffe)">DOC (MORSE)</div>
+            </div>
+            <div style="position:absolute;left:16px;bottom:12px" class="muted">Clones start rapping on scroll momentum</div>
+          </div>
+        </div>
+
+        <div class="right card">
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div style="font-weight:700">Main Elements</div>
+            <ul class="muted" style="margin:6px 0 0 14px">
+              <li>Holographic DOC clones — languages: Spanish, Japanese, Binary, Sign, Morse</li>
+              <li>Rap God montage — flash cuts triggered by scroll momentum</li>
+            </ul>
+
+            <div class="card" style="margin-top:6px;text-align:center">
+              <div style="font-weight:900;font-size:28px;letter-spacing:0.12em">IM&nbsp;AI</div>
+              <div class="muted">Final moment: face dissolves into data light; text glitch -> fade</div>
+              <div style="margin-top:8px"><button class="btn" id="triggerFinal">Trigger Final Moment</button></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- SCENE 6 -->
+    <section id="scene-6" class="scene" data-scene="scene6" aria-label="The Credits">
+      <div class="panel scene-grid">
+        <div class="title-card full">
+          <h1>Credits / After-Gag</h1>
+          <div class="sub">Faint beat reprise + UFO hum. Easter eggs, credits roll, and hidden track unlock.</div>
+        </div>
+
+        <div class="full card">
+          <div style="display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap">
+            <div style="flex:1;min-width:260px">
+              <div style="font-weight:700">Easter Gag</div>
+              <p class="muted">Frankie: “Yo, DOC… did that really happen?”<br>DOC: “Check your playlist, bro.”</p>
+              <div style="margin-top:8px;display:flex;gap:8px">
+                <div class="alien" data-alien-id="a4">⛳</div>
+                <div class="alien" data-alien-id="a5">🚗</div>
+                <div class="alien" data-alien-id="a6">🌑</div>
+              </div>
+              <p class="muted" style="margin-top:10px">Find & click all aliens to unlock the hidden track.</p>
+              <div style="margin-top:12px">
+                <button class="btn" id="playCredits">Play Credits Reprise</button>
+                <button class="btn" id="downloadTrack" style="display:none">Download Hidden Track</button>
+              </div>
+            </div>
+
+            <div style="flex:1;min-width:260px" class="card">
+              <div style="font-weight:700">Credits Roll</div>
+              <div class="credits-roll" aria-hidden="false">
+                <div class="credits-list" id="creditsList" style="text-align:center;color:#cfe">
+                  <div style="padding:10px 0;font-weight:800">DOC 911 — Lead</div>
+                  <div style="padding:10px 0">DJ Whitebread — Beats</div>
+                  <div style="padding:10px 0">Frankie — Gaff / Rakes</div>
+                  <div style="padding:10px 0">Tim — Grip / Blower</div>
+                  <div style="padding:10px 0">FX Artists — Nebula Labs</div>
+                  <div style="padding:10px 0">3D — Orbital Forge</div>
+                  <div style="padding:10px 0">Sound Design — VoxelSound</div>
+                  <div style="padding:10px 0">Wardrobe — Neon Barn Collective</div>
+                  <div style="padding:10px 0">Special Thanks — You</div>
+                </div>
+              </div>
+            </div>
+
+            <div style="flex-basis:100%" class="muted">Hidden Track Status: <span id="eggStatus">0 / 6 aliens clicked</span></div>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BONUS PAGES: ABOUT, SHOP, BEHIND THE BEAT -->
+    <section id="about" class="scene" aria-label="About — Meet the Crew">
+      <div class="panel">
+        <div class="title-card full">
+          <h1>Meet the Crew</h1>
+          <div class="sub">Bios with animated hover effects & the rising lore of "Cosmic Comedy Rap".</div>
+        </div>
+
+        <div class="card full">
+          <div style="display:flex;gap:12px;flex-wrap:wrap">
+            <div style="flex:1;min-width:240px" class="card">
+              <strong>DOC 911</strong>
+              <p class="muted">Lead protagonist & rhyme engineer. Born in low-G, writes in binary bars.</p>
+            </div>
+            <div style="flex:1;min-width:240px" class="card">
+              <strong>DJ Whitebread</strong>
+              <p class="muted">Beat architect. Known for gavel drops and glitch-samples.</p>
+            </div>
+            <div style="flex:1;min-width:240px" class="card">
+              <strong>Frankie & Tim</strong>
+              <p class="muted">Practical effects and comedy runtime — always on coffee duty.</p>
+            </div>
+          </div>
+
+          <hr style="opacity:0.06;border:none;height:1px;margin:18px 0;background:linear-gradient(90deg,#003,transparent)">
+          <div style="font-weight:700">Timeline</div>
+          <ol class="muted">
+            <li>Meet-cute: DOC meets Whitebread at orbital dive bar.</li>
+            <li>Neon Cart Barn phase: proto-sessions & low-G raps.</li>
+            <li>First Off-Planet Single: “Mic Cord”</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section id="shop" class="scene" aria-label="Shop — Merch Drop">
+      <div class="panel">
+        <div class="title-card full">
+          <h1>Official Merch Drop</h1>
+          <div class="sub">Holographic hoodies, Galaxy Z Police badges, Neon Cart Barn snapbacks, Frankie edition vests.</div>
+        </div>
+
+        <div class="card full">
+          <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center">
+            <div style="width:220px;padding:12px;border-radius:10px;background:linear-gradient(180deg,#001619,#001a22)">
+              <div style="font-weight:800">IM AI Holographic Hoodie</div>
+              <div class="muted">Pre-order</div>
+              <div style="margin-top:10px"><button class="btn">Buy</button></div>
+            </div>
+            <div style="width:220px;padding:12px;border-radius:10px;background:linear-gradient(180deg,#101214,#051012)">
+              <div style="font-weight:800">Galaxy Z Police Badge</div>
+              <div class="muted">Limited</div>
+              <div style="margin-top:10px"><button class="btn">Buy</button></div>
+            </div>
+            <div style="width:220px;padding:12px;border-radius:10px;background:linear-gradient(180deg,#111214,#021018)">
+              <div style="font-weight:800">Neon Cart Barn Snapback</div>
+              <div class="muted">Glow-in-the-dark</div>
+              <div style="margin-top:10px"><button class="btn">Buy</button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="behind-the-beat" class="scene" aria-label="Behind the Beat">
+      <div class="panel">
+        <div class="title-card full">
+          <h1>Storyboard + Tech Breakdown</h1>
+          <div class="sub">Embedded production sessions, camera diagrams, FX pipeline and downloadable shot charts.</div>
+        </div>
+
+        <div class="card full">
+          <div style="display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap">
+            <div style="flex:1;min-width:280px">
+              <div style="font-weight:700">Beat Production Sessions</div>
+              <p class="muted">Live-synth previews. WAV export of simple cue-map available.</p>
+              <p style="margin-top:8px"><button class="btn" id="exportCue">Download Shot Chart (sample PDF placeholder)</button></p>
+            </div>
+            <div style="flex:1;min-width:280px">
+              <div style="font-weight:700">Camera Diagrams</div>
+              <p class="muted">SVG diagrams showing dolly & orbit trajectories. Use cues to sync lighting & sound.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div style="max-width:1200px;margin:auto">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap">
+          <div>© IM AI Collective — Off-Planet Productions</div>
+          <div style="opacity:0.9">Built as a single-file cinematic experience</div>
+        </div>
+      </div>
+    </footer>
+
+  </div><!-- scroller -->
+</main>
+
+<!-- Modal for trailer / behind-the-shot / behind popups -->
+<div id="modal" class="modal" role="dialog" aria-modal="true" aria-hidden="true">
+  <div class="box">
+    <button class="close" id="modalClose">✕</button>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<script>
+/*
+  Ultra-futuristic single-file site script
+  - WebAudio-driven scene snippets (synth) for beats
+  - Canvas background for space dust & glyphs
+  - Scene management: Start/stop beats when scene visible
+  - Scroll & beat reactive visuals
+  - Alien click easter egg unlocking hidden track (synth + download)
+*/
+
+/* --- Utilities --- */
+const $ = (sel,root=document) => root.querySelector(sel);
+const $$ = (sel,root=document) => Array.from(root.querySelectorAll(sel));
+
+/* --- Background canvas: space dust + glyphs --- */
+const bgc = document.querySelector('canvas.bgcanvas');
+const dpr = Math.max(1, window.devicePixelRatio || 1);
+function resizeBG(){
+  bgc.width = innerWidth * dpr;
+  bgc.height = innerHeight * dpr;
+  bgc.style.width = innerWidth + 'px';
+  bgc.style.height = innerHeight + 'px';
+}
+resizeBG();
+window.addEventListener('resize', resizeBG);
+const bgCtx = bgc.getContext('2d');
+
+const glyphs = Array.from({length:60}).map((_,i)=>({
+  x: Math.random()*innerWidth,
+  y: Math.random()*innerHeight,
+  r: 1 + Math.random()*2.6,
+  vx: (Math.random()-0.5)*0.2,
+  vy: (Math.random()-0.5)*0.2,
+  hue: 140 + Math.random()*60,
+  alpha: 0.06 + Math.random()*0.12,
+  char: ['ᚠ','ᛟ','ψ','Ω','⌖','ᚢ','∴','◇'][Math.floor(Math.random()*8)]
+}));
+
+let beatPulse = 0; // set by audio analyser
+function drawBG(t){
+  bgCtx.clearRect(0,0,bgc.width,bgc.height);
+  // subtle gradient:
+  const g = bgCtx.createLinearGradient(0,0,bgc.width, bgc.height);
+  g.addColorStop(0,'rgba(0,6,12,0.12)');
+  g.addColorStop(1,'rgba(4,2,10,0.12)');
+  bgCtx.fillStyle = g;
+  bgCtx.fillRect(0,0,bgc.width,bgc.height);
+
+  // draw glyphs with slight parallax and beat glow
+  for(let gld of glyphs){
+    // beat reaction
+    const bx = gld.x + Math.sin(t*0.001 + gld.x*0.01) * (4 + beatPulse*24);
+    const by = gld.y + Math.cos(t*0.001 + gld.y*0.01) * (2 + beatPulse*14);
+    const s = gld.r*(1 + beatPulse*0.6);
+    bgCtx.save();
+    bgCtx.translate(bx*dpr, by*dpr);
+    bgCtx.rotate((t*0.001 + gld.x)*0.001);
+    bgCtx.font = (8*dpr + s*2) + 'px monospace';
+    bgCtx.fillStyle = `hsla(${gld.hue},90%,60%,${gld.alpha + beatPulse*0.06})`;
+    bgCtx.fillText(gld.char,0,0);
+    bgCtx.restore();
+  }
+
+  // particles
+  for(let p of glyphs){
+    p.x += p.vx*(1+beatPulse*4);
+    p.y += p.vy*(1+beatPulse*4);
+    if(p.x < -50) p.x = innerWidth + 30;
+    if(p.x > innerWidth + 50) p.x = -30;
+    if(p.y < -50) p.y = innerHeight + 30;
+    if(p.y > innerHeight + 50) p.y = -30;
+  }
+
+  requestAnimationFrame(drawBG);
+}
+requestAnimationFrame(drawBG);
+
+/* --- Trailer Canvas Loop (procedural) --- */
+const trailerCanvas = document.getElementById('trailerCanvas');
+const tctx = trailerCanvas.getContext('2d');
+function resizeTrailer(){
+  const w = trailerCanvas.clientWidth * dpr;
+  const h = trailerCanvas.clientHeight * dpr;
+  trailerCanvas.width = w;
+  trailerCanvas.height = h;
+}
+resizeTrailer();
+window.addEventListener('resize', resizeTrailer);
+
+let trTime = 0;
+function drawTrailer(){
+  const w = trailerCanvas.width, h = trailerCanvas.height;
+  tctx.clearRect(0,0,w,h);
+  // background gradient
+  const g = tctx.createLinearGradient(0,0,w,h);
+  g.addColorStop(0,'#001724'); g.addColorStop(1,'#001028');
+  tctx.fillStyle = g; tctx.fillRect(0,0,w,h);
+
+  // animated mic-cord waves
+  const n = 8;
+  tctx.strokeStyle = 'rgba(0,255,156,0.14)';
+  tctx.lineWidth = 2*dpr;
+  for(let i=0;i<n;i++){
+    tctx.beginPath();
+    const amp = 20 + i*8 + Math.sin((trTime*0.002)+i)*18;
+    for(let x=0;x<w;x+=8*dpr){
+      const y = h*0.6 + Math.sin((x*0.01)+(trTime*0.004)+i)*amp;
+      if(x===0) tctx.moveTo(x,y); else tctx.lineTo(x,y);
+    }
+    tctx.stroke();
+  }
+
+  // title block
+  tctx.fillStyle = 'rgba(0,0,0,0.3)';
+  tctx.fillRect(w*0.06, h*0.12, w*0.88, h*0.28);
+  tctx.fillStyle = '#00ffab';
+  tctx.font = `${28*dpr}px monospace`;
+  tctx.fillText('IM AI — TRAILER', w*0.08, h*0.22);
+  tctx.fillStyle = '#bfe';
+  tctx.font = `${14*dpr}px system-ui`;
+  tctx.fillText('Autogenerated teaser loop — replace with video for production', w*0.08, h*0.26);
+
+  // orbiting glyphs
+  for(let i=0;i<8;i++){
+    const ang = trTime*0.002 + i*(Math.PI*2/8);
+    const cx = w*0.8 + Math.cos(ang)*(80 + Math.sin(trTime*0.001+i)*22);
+    const cy = h*0.5 + Math.sin(ang)*(40 + Math.cos(trTime*0.001+i)*22);
+    tctx.beginPath();
+    tctx.fillStyle = `rgba(50,240,220,${0.3 + 0.2*Math.sin(trTime*0.001+i)})`;
+    tctx.arc(cx,cy,10 + 4*Math.sin(trTime*0.001+i),0,Math.PI*2);
+    tctx.fill();
+  }
+
+  trTime += 16;
+  requestAnimationFrame(drawTrailer);
+}
+requestAnimationFrame(drawTrailer);
+
+/* --- Audio: Lightweight WebAudio beat engine --- */
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+const audioCtx = new AudioCtx();
+const master = audioCtx.createGain(); master.gain.value = 0.9; master.connect(audioCtx.destination);
+const analyser = audioCtx.createAnalyser(); analyser.fftSize = 2048; analyser.smoothingTimeConstant = 0.6;
+master.connect(analyser);
+
+function makeOsc(type='sine', freq=440, gain=0.4){
+  const o = audioCtx.createOscillator();
+  o.type = type;
+  o.frequency.value = freq;
+  const g = audioCtx.createGain(); g.gain.value = gain;
+  o.connect(g); g.connect(master);
+  return {osc:o, gain:g};
+}
+
+// simple sampler: click-based snare-like envelope using noise
+function noiseHit(time, duration=0.12, volume=0.4){
+  const bufferSize = audioCtx.sampleRate * duration;
+  const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for(let i=0;i<bufferSize;i++){
+    data[i] = (Math.random()*2-1) * Math.exp(-i/(audioCtx.sampleRate*0.04));
+  }
+  const src = audioCtx.createBufferSource(); src.buffer = buffer;
+  const g = audioCtx.createGain(); g.gain.value = volume;
+  src.connect(g); g.connect(master);
+  src.start(time);
+  return src;
+}
+
+// scene definitions (patterns & control)
+const scenes = {
+  scene1:{
+    id:'scene1',
+    playing:false,
+    play(){
+      // heartbeat bass intro — repeated low sine with pulsing gain
+      this.g = audioCtx.createGain(); this.g.gain.value = 0;
+      this.osc = audioCtx.createOscillator(); this.osc.type = 'sine'; this.osc.frequency.value = 55;
+      this.osc.connect(this.g); this.g.connect(master);
+      this.osc.start();
+      // simple pulse schedule loop
+      this.interval = setInterval(()=>{
+        const now = audioCtx.currentTime;
+        // pulse envelope
+        this.g.gain.cancelScheduledValues(now);
+        this.g.gain.setValueAtTime(0.02, now);
+        this.g.gain.linearRampToValueAtTime(0.9, now+0.06);
+        this.g.gain.linearRampToValueAtTime(0.02, now+0.32);
+        // visual pulse coupling
+        pulseVisual(0.8);
+      }, 800);
+      this.playing = true;
+    },
+    stop(){
+      if(this.osc) this.osc.stop();
+      if(this.interval) clearInterval(this.interval);
+      this.playing=false;
+      pulseVisual(0);
+    }
+  },
+  scene2:{
+    id:'scene2', playing:false,
+    play(){
+      // snare + hook: hi-hat shimmer + snare noise + bass stab
+      this.hi = audioCtx.createOscillator(); this.hi.type = 'square'; this.hi.frequency.value = 1400;
+      this.hig = audioCtx.createGain(); this.hig.gain.value = 0;
+      this.hi.connect(this.hig); this.hig.connect(master); this.hi.start();
+      this.hHook = setInterval(()=>{
+        const now = audioCtx.currentTime;
+        // hi-hat quick tick
+        this.hig.gain.setValueAtTime(0.04, now);
+        this.hig.gain.linearRampToValueAtTime(0, now+0.06);
+        // snare
+        noiseHit(now+0.02, 0.14, 0.24);
+        // bass stab
+        const b = makeOsc('sawtooth', 80, 0.4);
+        b.osc.start();
+        b.gain.gain.setValueAtTime(0.5, audioCtx.currentTime);
+        b.gain.gain.linearRampToValueAtTime(0.02, audioCtx.currentTime+0.2);
+        setTimeout(()=>{b.osc.stop();},220);
+        pulseVisual(0.9);
+      }, 450);
+      this.playing=true;
+    },
+    stop(){
+      if(this.hi) this.hi.stop();
+      if(this.hHook) clearInterval(this.hHook);
+      this.playing=false;
+      pulseVisual(0);
+    }
+  },
+  scene3:{
+    id:'scene3', playing:false,
+    play(){
+      // 360 gavel thump: sub hits at slow intervals
+      this.subOsc = audioCtx.createOscillator(); this.subOsc.type='sine'; this.subOsc.frequency.value = 45;
+      this.subG = audioCtx.createGain(); this.subG.gain.value=0;
+      this.subOsc.connect(this.subG); this.subG.connect(master); this.subOsc.start();
+      this.subLoop = setInterval(()=>{
+        const now = audioCtx.currentTime;
+        this.subG.gain.cancelScheduledValues(now);
+        this.subG.gain.setValueAtTime(0.02, now);
+        this.subG.gain.linearRampToValueAtTime(1.0, now+0.05);
+        this.subG.gain.exponentialRampToValueAtTime(0.0001, now+0.8);
+        noiseHit(now+0.03, 0.18, 0.18);
+        pulseVisual(1.0);
+      }, 1400);
+      this.playing=true;
+    },
+    stop(){
+      if(this.subOsc) this.subOsc.stop();
+      if(this.subLoop) clearInterval(this.subLoop);
+      this.playing=false;
+      pulseVisual(0);
+    }
+  },
+  scene4:{
+    id:'scene4', playing:false,
+    play(){
+      // cosmic bridge: low bass pulses + shimmering arps
+      this.arpOscs = [];
+      this.arpInterval = setInterval(()=>{
+        const now = audioCtx.currentTime;
+        const f = 110 + Math.random()*140;
+        const osc = makeOsc('triangle', f, 0.06);
+        osc.osc.start();
+        osc.gain.gain.setValueAtTime(0.06, now);
+        osc.gain.gain.exponentialRampToValueAtTime(0.0001, now+0.6);
+        setTimeout(()=>osc.osc.stop(),700);
+        // debris lyric pulses
+        pulseVisual(0.6);
+      }, 420);
+      this.playing=true;
+    },
+    stop(){ if(this.arpInterval) clearInterval(this.arpInterval); this.playing=false; pulseVisual(0); }
+  },
+  scene5:{
+    id:'scene5', playing:false,
+    play(){
+      // final verse half-time: layered vox-like saws
+      this.layer = setInterval(()=>{
+        const now = audioCtx.currentTime;
+        const base = makeOsc('sawtooth', 220 + Math.random()*60, 0.06);
+        base.osc.start();
+        base.gain.gain.setValueAtTime(0.06, now);
+        base.gain.gain.exponentialRampToValueAtTime(0.0001, now+0.9);
+        setTimeout(()=>base.osc.stop(),1100);
+        pulseVisual(0.7);
+      }, 600);
+      this.playing=true;
+    },
+    stop(){ if(this.layer) clearInterval(this.layer); this.playing=false; pulseVisual(0); }
+  },
+  scene6:{
+    id:'scene6', playing:false,
+    play(){
+      // faint reprise
+      this.hum = makeOsc('sine', 75, 0.04);
+      this.hum.osc.start();
+      this.playing=true;
+      pulseVisual(0.2);
+    },
+    stop(){
+      if(this.hum) this.hum.osc.stop();
+      this.playing=false; pulseVisual(0);
+    }
+  }
+};
+
+// simple visual pulse coupling
+let visualPulseTarget = 0;
+function pulseVisual(v=1.0){
+  visualPulseTarget = Math.max(visualPulseTarget, v);
+  setTimeout(()=>{ visualPulseTarget = Math.max(0, visualPulseTarget - 0.8); }, 180);
+}
+// animate meter width with analyser level
+function syncVisuals(){
+  const data = new Uint8Array(analyser.frequencyBinCount);
+  analyser.getByteTimeDomainData(data);
+  // compute RMS
+  let sum = 0;
+  for(let i=0;i<data.length;i++){
+    const x = (data[i]-128)/128;
+    sum += x*x;
+  }
+  const rms = Math.sqrt(sum / data.length);
+  beatPulse = Math.min(1, rms*3 + visualPulseTarget*0.8);
+  // main logo transform
+  const logo = document.getElementById('mainLogo');
+  if(logo) logo.style.transform = `scale(${1 + beatPulse*0.12}) translateZ(0)`;
+  const meter = document.querySelector('.meter > i');
+  if(meter) meter.style.width = (Math.min(1, beatPulse)*100) + '%';
+  requestAnimationFrame(syncVisuals);
+}
+syncVisuals();
+
+/* --- Scene visibility management (IntersectionObserver) --- */
+const scroller = document.getElementById('scroller');
+const sceneEls = document.querySelectorAll('section.scene');
+const observer = new IntersectionObserver(entries=>{
+  entries.forEach(entry=>{
+    const s = entry.target.getAttribute('data-scene');
+    if(entry.isIntersecting){
+      // start scene audio if available
+      if(s === 'scene1' && !scenes.scene1.playing) {scenes.scene1.play();}
+      if(s === 'scene2' && !scenes.scene2.play) {scenes.scene2.play();}
+      if(s === 'scene3' && !scenes.scene3.play) {scenes.scene3.play();}
+      if(s === 'scene4' && !scenes.scene4.play) {scenes.scene4.play();}
+      if(s === 'scene5' && !scenes.scene5.play) {scenes.scene5.play();}
+      if(s === 'scene6' && !scenes.scene6.play) {scenes.scene6.play();}
+    } else {
+      // stop when out of view to minimize polyphony
+      if(s === 'scene1' && scenes.scene1.playing) scenes.scene1.stop();
+      if(s === 'scene2' && scenes.scene2.playing) scenes.scene2.stop();
+      if(s === 'scene3' && scenes.scene3.playing) scenes.scene3.stop();
+      if(s === 'scene4' && scenes.scene4.playing) scenes.scene4.stop();
+      if(s === 'scene5' && scenes.scene5.playing) scenes.scene5.stop();
+      if(s === 'scene6' && scenes.scene6.playing) scenes.scene6.stop();
+    }
+  });
+},{root:scroller, threshold:0.55});
+
+// observe all scenes
+sceneEls.forEach(s=>observer.observe(s));
+
+/* --- UI Controls --- */
+// Activate audio context on first user interaction (required by browsers)
+function ensureAudioStarted(){
+  if(audioCtx.state === 'suspended') audioCtx.resume();
+  document.removeEventListener('click', ensureAudioStarted);
+  document.removeEventListener('keydown', ensureAudioStarted);
+}
+document.addEventListener('click', ensureAudioStarted);
+document.addEventListener('keydown', ensureAudioStarted);
+
+// Enter buttons scroll to scene 1
+$('#enterBtn').addEventListener('click', ()=> document.getElementById('scene-1').scrollIntoView({behavior:'smooth'}));
+$('#enterScroll').addEventListener('click', ()=> document.getElementById('scene-1').scrollIntoView({behavior:'smooth'}));
+
+// Trailer modal
+const modal = $('#modal'); const modalContent = $('#modalContent'); const modalClose = $('#modalClose');
+$('#watchTrailer').addEventListener('click', openTrailerModal);
+$('#openTrailer').addEventListener('click', openTrailerModal);
+function openTrailerModal(){
+  modalContent.innerHTML = '<div style="display:flex;flex-direction:column;gap:12px"><canvas id="trailerModalCanvas" style="width:100%;height:360px;border-radius:8px"></canvas><div class="muted">Procedural trailer — replace this with an actual teaser video for production.</div></div>';
+  modal.classList.add('show'); modal.setAttribute('aria-hidden','false');
+  // clone trailer animation into modal canvas for loop
+  const tc = $('#trailerModalCanvas'); const ctx = tc.getContext('2d');
+  function resize(){ tc.width = tc.clientWidth * dpr; tc.height = tc.clientHeight * dpr; }
+  resize();
+  window.addEventListener('resize', resize);
+  let t=0;
+  (function loop(){
+    if(!modal.classList.contains('show')) return;
+    ctx.clearRect(0,0,tc.width,tc.height);
+    const w = tc.width, h = tc.height;
+    ctx.fillStyle = '#001a1f'; ctx.fillRect(0,0,w,h);
+    // animated grid
+    ctx.strokeStyle = 'rgba(0,255,156,0.06)'; ctx.lineWidth = 1*dpr;
+    for(let i=0;i<30;i++){
+      ctx.beginPath();
+      ctx.moveTo(i*(w/30),0); ctx.lineTo(i*(w/30),h); ctx.stroke();
+    }
+    ctx.fillStyle = '#00ffab'; ctx.font = `${22*dpr}px monospace`;
+    ctx.fillText('Trailer Loop — IM AI', 28*dpr, 56*dpr);
+    t++;
+    requestAnimationFrame(loop);
+  })();
+}
+modalClose.addEventListener('click', ()=>{ modal.classList.remove('show'); modal.setAttribute('aria-hidden','true'); modalContent.innerHTML=''; });
+
+/* Behind the Shot popups (simple modals) */
+$$("[data-popup]").forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    const id = btn.getAttribute('data-popup');
+    modalContent.innerHTML = `<h2>Behind the Shot</h2><p class="muted">Director's commentary for ${id}. Camera: 1/2 dolly, 24 fps, slow exposure on bass hits. Lighting: rim green + fog. (Sample commentary placeholder)</p>`;
+    modal.classList.add('show'); modal.setAttribute('aria-hidden','false');
+  });
+});
+
+/* per-scene play/stop buttons */
+$$("[data-play]").forEach(b=>{
+  b.addEventListener('click', ()=> {
+    const s = b.getAttribute('data-play');
+    const sceneObj = scenes[s];
+    if(sceneObj && !sceneObj.playing) sceneObj.play();
+  });
+});
+$$("[data-stop]").forEach(b=>{
+  b.addEventListener('click', ()=> {
+    const s = b.getAttribute('data-stop');
+    const sceneObj = scenes[s];
+    if(sceneObj && sceneObj.playing) sceneObj.stop();
+  });
+});
+$('#scene1Vol').addEventListener('input', e=>{
+  const v = Number(e.target.value);
+  master.gain.value = v;
+});
+
+
+/* --- Scene 3 orbit canvas --- */
+const orbitCanvas = document.getElementById('orbitCanvas');
+const oc = orbitCanvas.getContext('2d');
+function resizeOrbit(){
+  orbitCanvas.width = orbitCanvas.clientWidth * dpr;
+  orbitCanvas.height = orbitCanvas.clientHeight * dpr;
+}
+resizeOrbit(); window.addEventListener('resize', resizeOrbit);
+let orbitAngle = 0;
+let orbitDragging = false; let lastY = 0;
+orbitCanvas.addEventListener('mousedown', e=>{ orbitDragging=true; lastY=e.clientY; });
+document.addEventListener('mouseup', ()=> orbitDragging=false);
+document.addEventListener('mousemove', e=>{ if(orbitDragging){ orbitAngle += (e.clientY - lastY)*0.004; lastY = e.clientY; } });
+
+let orbitLast = 0;
+function drawOrbit(t){
+  const w=orbitCanvas.width, h=orbitCanvas.height;
+  oc.clearRect(0,0,w,h);
+  const cx=w/2, cy=h/2;
+  orbitAngle += 0.001 + (Math.sin(t*0.002)*0.002);
+  // ring
+  oc.strokeStyle = 'rgba(0,255,180,0.06)'; oc.lineWidth = 2*dpr;
+  oc.beginPath(); oc.arc(cx, cy, Math.min(w,h)*0.32, 0, Math.PI*2); oc.stroke();
+  // simulate camera orbit: items at positions
+  const items = ['Judge','DOC 911','Jury','Alien Witness','Gavel'];
+  for(let i=0;i<items.length;i++){
+    const a = orbitAngle + i*(Math.PI*2/items.length);
+    const x = cx + Math.cos(a)*(w*0.22);
+    const y = cy + Math.sin(a)*(h*0.12) * (1 + Math.sin(t*0.002+i)*0.04);
+    oc.fillStyle = 'rgba(180,255,255,0.07)';
+    oc.beginPath(); oc.ellipse(x,y,28*dpr,18*dpr,0,0,Math.PI*2); oc.fill();
+    oc.fillStyle = '#bfe'; oc.font = `${12*dpr}px system-ui`; oc.fillText(items[i], x-18*dpr, y+4*dpr);
+  }
+  orbitLast = t;
+  requestAnimationFrame(drawOrbit);
+}
+requestAnimationFrame(drawOrbit);
+
+/* --- Scene 4 debris lyrics dynamic rendering --- */
+const rebellionVisual = document.getElementById('rebellionVisual');
+const lyrics = ["SOUND","SYSTEM","RHYTHM","RULE","IM","AI","ASCEND","DATA"];
+let debrisState = [];
+function initDebris(){
+  debrisState = [];
+  const svgNS = "http://www.w3.org/2000/svg";
+  const g = rebellionVisual.querySelector('svg g#debris');
+  g.innerHTML = '';
+  for(let i=0;i<24;i++){
+    const t = document.createElementNS(svgNS,'text');
+    const x = 80 + Math.random()*740;
+    const y = 40 + Math.random()*320;
+    t.setAttribute('x', x); t.setAttribute('y', y);
+    t.setAttribute('fill', '#7ff'); t.setAttribute('font-size', 18 + Math.random()*12);
+    t.textContent = lyrics[Math.floor(Math.random()*lyrics.length)];
+    g.appendChild(t);
+    debrisState.push({el:t, vx:(Math.random()-0.5)*0.8, vy:(Math.random()-0.5)*0.5});
+  }
+}
+initDebris();
+let lyricsOn = true;
+$('#lyricsToggle').addEventListener('click', ()=>{
+  lyricsOn = !lyricsOn;
+  $('#lyricsToggle').textContent = `Lyrics in Debris: ${lyricsOn? 'ON' : 'OFF'}`;
+});
+
+/* debris animation */
+function animateDebris(){
+  for(let d of debrisState){
+    const nx = Number(d.el.getAttribute('x')) + d.vx*(1 + beatPulse*4);
+    const ny = Number(d.el.getAttribute('y')) + d.vy*(1 + beatPulse*4);
+    d.el.setAttribute('x', nx);
+    d.el.setAttribute('y', ny);
+    if(lyricsOn) d.el.style.opacity = 0.9;
+    else d.el.style.opacity = 0.06;
+  }
+  requestAnimationFrame(animateDebris);
+}
+requestAnimationFrame(animateDebris);
+
+/* --- Final moment trigger --- */
+$('#triggerFinal').addEventListener('click', ()=>{
+  // quick glitch text, face dissolve placeholder
+  const flash = document.createElement('div'); flash.style.position='fixed';flash.style.inset='0';flash.style.background='#bff';flash.style.opacity='0.08';flash.style.zIndex=200;document.body.appendChild(flash);
+  setTimeout(()=>flash.remove(),140);
+  // audio flourish
+  const now = audioCtx.currentTime;
+  const o = makeOsc('sawtooth', 440, 0.2);
+  o.osc.start();
+  o.gain.gain.setValueAtTime(0.18, now); o.gain.gain.linearRampToValueAtTime(0.0001, now+0.9);
+  setTimeout(()=>o.osc.stop(),1000);
+});
+
+/* --- Clickable aliens (Easter eggs) and hidden track generation --- */
+const aliens = $$('[data-alien-id]');
+const clickedAliens = new Set();
+aliens.forEach(a=>{
+  a.addEventListener('click', ()=>{
+    const id = a.getAttribute('data-alien-id');
+    if(!clickedAliens.has(id)){
+      clickedAliens.add(id);
+      a.style.transform = 'translateY(-6px) scale(1.05)';
+      a.style.boxShadow = '0 12px 30px rgba(0,255,160,0.12)';
+      setTimeout(()=>{ a.style.transform=''; },400);
+      $('#eggStatus').textContent = `${clickedAliens.size} / ${aliens.length} aliens clicked`;
+      if(clickedAliens.size === aliens.length){
+        unlockHiddenTrack();
+      }
+    }
+  });
+});
+
+let hiddenTrackBuffer = null;
+async function unlockHiddenTrack(){
+  // reveal player & create simple hidden synth loop (render to buffer for potential download)
+  $('#downloadTrack').style.display='inline-block';
+  // synth: create short loop buffer via OfflineAudioContext and store for download
+  const sampleRate = 44100;
+  const length = sampleRate * 8; // 8 sec
+  const offlineCtx = new OfflineAudioContext(2, length, sampleRate);
+  function makeNode(freq, timeStart, dur){
+    const o = offlineCtx.createOscillator(); o.type='sawtooth'; o.frequency.value=freq;
+    const g = offlineCtx.createGain(); g.gain.value = 0.0;
+    o.connect(g); g.connect(offlineCtx.destination);
+    o.start(timeStart);
+    g.gain.setValueAtTime(0.0, timeStart);
+    g.gain.linearRampToValueAtTime(0.18, timeStart+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, timeStart+dur);
+    o.stop(timeStart+dur+0.02);
+  }
+  // schedule notes
+  for(let i=0;i<8;i++){
+    makeNode(55 + i*6 + (i%2?20:0), i*0.9, 0.7);
+  }
+  // add percussive noise
+  for(let i=0;i<16;i++){
+    const t = i*0.5;
+    const buffer = offlineCtx.createBufferSource();
+    const buff = offlineCtx.createBuffer(1, sampleRate*0.1, sampleRate);
+    const d = buff.getChannelData(0); for(let k=0;k<d.length;k++) d[k] = (Math.random()*2-1)*Math.exp(-k/(sampleRate*0.01));
+    buffer.buffer = buff;
+    const g = offlineCtx.createGain(); g.gain.value = 0.08;
+    buffer.connect(g); g.connect(offlineCtx.destination);
+    buffer.start(t);
+  }
+  const rendered = await offlineCtx.startRendering();
+  hiddenTrackBuffer = rendered;
+  // auto-play in main context by creating buffer source
+  const src = audioCtx.createBufferSource(); src.buffer = rendered;
+  src.connect(master); src.start();
+  // also show a small modal
+  modalContent.innerHTML = `<h2>Hidden Track Unlocked</h2><p class="muted">You found all aliens — a short hidden track has been synthesized and is playing. Click download to save it as WAV.</p>`;
+  modal.classList.add('show'); modal.setAttribute('aria-hidden','false');
+}
+
+/* download WAV helper */
+function interleave(left, right){
+  const length = left.length + right.length;
+  const result = new Float32Array(length);
+  let index=0, inputIndex=0;
+  while(index < length){
+    result[index++] = left[inputIndex];
+    result[index++] = right[inputIndex];
+    inputIndex++;
+  }
+  return result;
+}
+function writeWAV(buff){
+  const numChannels = buff.numberOfChannels;
+  const sampleRate = buff.sampleRate;
+  const format = 1; // PCM
+  const samples = numChannels === 2 ? interleave(buff.getChannelData(0), buff.getChannelData(1)) : buff.getChannelData(0);
+  const buffer = new ArrayBuffer(44 + samples.length * 2);
+  const view = new DataView(buffer);
+  /* RIFF identifier */
+  function writeString(view, offset, str){
+    for(let i=0;i<str.length;i++) view.setUint8(offset + i, str.charCodeAt(i));
+  }
+  writeString(view, 0, 'RIFF'); view.setUint32(4, 36 + samples.length*2, true);
+  writeString(view, 8, 'WAVE'); writeString(view, 12, 'fmt ');
+  view.setUint32(16,16,true); view.setUint16(20, format, true); view.setUint16(22, numChannels, true);
+  view.setUint32(24, sampleRate, true); view.setUint32(28, sampleRate * numChannels * 2, true);
+  view.setUint16(32, numChannels * 2, true); view.setUint16(34, 16, true);
+  writeString(view, 36, 'data'); view.setUint32(40, samples.length * 2, true);
+  // write PCM samples
+  let offset = 44;
+  for(let i=0;i<samples.length;i++, offset+=2){
+    const s = Math.max(-1, Math.min(1, samples[i]));
+    view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+  }
+  return new Blob([view], {type:'audio/wav'});
+}
+$('#downloadTrack').addEventListener('click', async ()=>{
+  if(!hiddenTrackBuffer) return alert('Track not ready.');
+  const wav = writeWAV(hiddenTrackBuffer);
+  const url = URL.createObjectURL(wav);
+  const a = document.createElement('a'); a.href = url; a.download = 'IM_AI_hidden_track.wav'; a.click();
+  URL.revokeObjectURL(url);
+});
+
+/* play credits button */
+$('#playCredits').addEventListener('click', ()=> {
+  if(!scenes.scene6.playing) scenes.scene6.play();
+  setTimeout(()=>{ if(scenes.scene6.playing) scenes.scene6.stop(); }, 8000);
+});
+
+/* export placeholder (for behind-the-beat) */
+$('#exportCue').addEventListener('click', ()=>{
+  // create a tiny text file placeholder representing a shot chart
+  const txt = `IM AI — Shot Chart (sample)\n1. Launch Deck — Drone in\n2. Scene 1 — Cart Barn: slow 180\n3. Scene 2 — Pull-over: strobe cues\n...`;
+  const blob = new Blob([txt], {type:'text/plain'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = 'shot_chart_sample.txt'; a.click();
+  URL.revokeObjectURL(url);
+});
+
+/* small UI polish: stop all audio on page hide */
+document.addEventListener('visibilitychange', ()=>{
+  if(document.hidden){
+    Object.values(scenes).forEach(s=> s.playing && s.stop && s.stop());
+  }
+});
+
+/* Start auto-play for launch deck gently on first load (but only after user interacts due to browser policies) */
+document.addEventListener('click', function once(){
+  if(!scenes.scene1.playing) scenes.scene1.play();
+  document.removeEventListener('click', once);
+});
+
+/* show audio meter under logo */
+const logoWrap = document.createElement('div');
+logoWrap.className='meter'; const meterBar = document.createElement('i');
+logoWrap.appendChild(meterBar); document.querySelector('.glow-logo').appendChild(logoWrap);
+
+/* initial alien count display */
+$('#eggStatus').textContent = `${clickedAliens.size} / ${aliens.length} aliens clicked`;
+
+/* gentle animation loop for background + analyser smoothing already in syncVisuals */
+
+</script>
+</body>
+</html>
